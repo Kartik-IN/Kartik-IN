@@ -126,7 +126,11 @@ def stack():
     body = title("stack", f"ls ~/stack | wc -l  {len(STACK)}")
     for i, s in enumerate(STACK):
         x, y = 30 + (i % 6) * 141, 60 + (i // 6) * 62
-        body += rect(x, y, 134, 54, "#1a070b", 8)
+        # tiles light up in a sweep across the grid, like the header and footer animations
+        delay = (i % 6) * 0.25 + (i // 6) * 0.4
+        body += (f'<rect x="{x}" y="{y}" width="134" height="54" rx="8" fill="#1a070b">'
+                 f'<animate attributeName="fill" values="#1a070b;#3a070c;#1a070b" dur="4s" '
+                 f'begin="{delay:.2f}s" repeatCount="indefinite"/></rect>')
         # white badge keeps dark brand colours (AWS, Git) readable on the dark panel
         body += f'<circle cx="{x + 22}" cy="{y + 27}" r="13" fill="{TXT}"/>'
         body += f'<svg x="{x + 12}" y="{y + 17}" width="20" height="20" viewBox="0 0 128 128">{logo_inner(s)}</svg>'

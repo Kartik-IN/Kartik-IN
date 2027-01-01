@@ -116,7 +116,7 @@ LOGOS = {"AWS": "amazonwebservices-original", "Docker": "docker-original", "Kube
          "CloudFormation": "amazonwebservices-original", "Argo CD": "argocd-original",
          "Prometheus": "prometheus-original", "Grafana": "grafana-original", "CloudWatch": "amazonwebservices-original",
          "Python": "python-original", "Bash": "bash-original", "PostgreSQL": "postgresql-original",
-         "Linux": "linux-original", "Git": "git-original"}
+         "Linux": "linux-plain", "Git": "git-original"}
 
 def logo_inner(name):
     with open(os.path.join(LOGO_DIR, LOGOS[name] + ".svg"), encoding="utf-8") as f:

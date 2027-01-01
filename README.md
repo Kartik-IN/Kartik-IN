@@ -20,7 +20,7 @@ Aspiring **DevOps and Cloud Engineer** from Pune, India, with hands-on experienc
 - **Enterprise SOC Home Lab:** Wazuh monitoring, custom detection rules, Python alert analysis, and incident reporting.
 - **AI Mock Interview Assistant:** Next.js, React, Tailwind CSS, Firebase, Gemini API, and n8n automation.
 
-<img src="./assets/stack.svg" width="100%" alt="stack" />
+<img src="https://skillicons.dev/icons?i=aws,docker,kubernetes,terraform,jenkins,githubactions,cloudflare,argo,prometheus,grafana,python,bash,postgres,linux,git&theme=dark" width="100%" alt="AWS, Docker, Kubernetes, Terraform, Jenkins, GitHub Actions, CloudFormation, Argo CD, Prometheus, Grafana, Python, Bash, PostgreSQL, Linux, and Git" />
 
 <img src="./assets/stats.svg" width="100%" alt="stats" />
 

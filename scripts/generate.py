@@ -4,8 +4,8 @@ from html import escape
 
 USER = "Kartik-IN"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
-BG, RED, DIM, PINK, TXT, MUTE = "#0d0306", "#ee1c25", "#3a070c", "#f4656c", "#f5eeee", "#9a8487"
-ACCENT = "#2dd4bf"  # teal: marks the current/active item, red stays the main colour
+BG, RED, DIM, PINK, TXT, MUTE = "#060a12", "#3b82f6", "#0c1a3a", "#93c5fd", "#f1f5f9", "#94a3b8"
+ACCENT = "#2dd4bf"  # teal: marks the current/active item, blue is the main colour
 W = 900
 
 # ---------- edit your details here ----------
@@ -71,7 +71,7 @@ def portrait(url):
     except Exception as e:
         print("portrait skipped:", e)
         return None
-    ramp = ["#24040a", "#55080f", "#8f0d16", RED, "#f4656c", "#ffa0a4"]
+    ramp = ["#0a1628", "#1e3a8a", "#1d4ed8", RED, "#93c5fd", "#bfdbfe"]
     return "".join(rect(30 + x * 5.6, 22 + y * 5.6, 4.8, 4.8, ramp[img.getpixel((x, y)) * 6 // 256], 1)
                    for y in range(46) for x in range(46))
 
@@ -80,7 +80,7 @@ GLYPHS = {"K": "10001 10010 10100 11000 10100 10010 10001", "A": "01110 10001 10
           "I": "11111 00100 00100 00100 00100 00100 11111"}
 
 def header(art):
-    body = art or "".join(rect(30 + x * 20, 22 + y * 20, 17, 17, [DIM, "#8f0d16", RED][(x * 7 + y * 3) % 3])
+    body = art or "".join(rect(30 + x * 20, 22 + y * 20, 17, 17, [DIM, "#1d4ed8", RED][(x * 7 + y * 3) % 3])
                           for x in range(13) for y in range(13))
     for i, ch in enumerate("KARTIK"):
         for y, row in enumerate(GLYPHS[ch].split()):
@@ -131,6 +131,8 @@ LOGOS = {"AWS": "amazonwebservices-original", "Docker": "docker-original", "Kube
          "Python": "python-original", "Bash": "bash-original", "PostgreSQL": "postgresql-original",
          "Linux": "linux-plain", "Git": "git-original"}
 
+DARK_LOGOS = {"AWS", "CloudFormation", "CloudWatch", "Linux", "Bash"}
+
 def logo_inner(name):
     with open(os.path.join(LOGO_DIR, LOGOS[name] + ".svg"), encoding="utf-8") as f:
         return re.search(r"<svg[^>]*>(.*)</svg>", f.read(), re.S).group(1).strip()
@@ -146,11 +148,13 @@ def stack():
         cx = x + 50
         # tiles light up in a sweep across the grid, like the header and footer animations
         delay = c * 0.25 + r * 0.4
-        body += (f'<rect x="{x}" y="{y}" width="100" height="70" rx="8" fill="#1a070b">'
-                 f'<animate attributeName="fill" values="#1a070b;#3a070c;#1a070b" dur="4s" '
+        body += (f'<rect x="{x}" y="{y}" width="100" height="70" rx="8" fill="#0f1a2e">'
+                 f'<animate attributeName="fill" values="#0f1a2e;#0c1a3a;#0f1a2e" dur="4s" '
                  f'begin="{delay:.2f}s" repeatCount="indefinite"/></rect>')
         # dark badge with a thin red ring: the logo carries the colour, red stays an accent
-        body += f'<circle cx="{cx}" cy="{y + 24}" r="17" fill="{BG}" stroke="{RED}" stroke-width="1.2"/>'
+        # logos that are mostly dark (AWS, Linux, Bash) get a light badge so they stay visible
+        badge = "#e2e8f0" if s in DARK_LOGOS else BG
+        body += f'<circle cx="{cx}" cy="{y + 24}" r="17" fill="{badge}" stroke="{RED}" stroke-width="1.2"/>'
         body += f'<svg x="{cx - 13}" y="{y + 11}" width="26" height="26" viewBox="0 0 128 128">{logo_inner(s)}</svg>'
         body += text(cx, y + 58, s, 10, TXT, True, "middle")
     save("stack", 60 + (rows - 1) * 78 + 70 + 22, body)
@@ -182,7 +186,7 @@ def stats(d):
             langs[e["node"]["name"]] = langs.get(e["node"]["name"], 0) + e["size"]
     total = sum(langs.values()) or 1
     best = sorted(langs.items(), key=lambda kv: -kv[1])[:5]
-    cols = [RED, TXT, PINK, "#a30713", "#6b4650"]
+    cols = [RED, TXT, PINK, "#1e40af", "#4b5a78"]
     cells = [c for (_, s), c in zip(best, cols) for _ in range(round(100 * s / total))]
     cells = (cells + [DIM] * 100)[:100]
     body += "".join(rect(550 + (i % 10) * 17, 58 + (i // 10) * 17, 15, 15, c) for i, c in enumerate(cells))
@@ -212,7 +216,7 @@ def streak(d):
     for i, w in enumerate(weeks[-53:]):
         for day in w["contributionDays"]:
             c = day["contributionCount"]
-            fill = DIM if not c else ["#7a0b13", "#b80f19", RED, PINK][min(3, int(4 * c / peak))]
+            fill = DIM if not c else ["#1e3a8a", "#2563eb", RED, PINK][min(3, int(4 * c / peak))]
             body += rect(30 + i * 13, 62 + day["weekday"] * 13, 11, 11, fill)
     cur, best = streaks(days)
     for i, (v, label) in enumerate([(cal["totalContributions"], "in the last year"), (cur, "current streak"), (best, "longest streak")] if cal else [("–", "in the last year"), ("–", "current streak"), ("–", "longest streak")]):

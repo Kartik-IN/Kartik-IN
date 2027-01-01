@@ -5,6 +5,9 @@ from html import escape
 USER = "Kartik-IN"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
 BG, RED, DIM, PINK, TXT, MUTE = "#060a12", "#3b82f6", "#0c1a3a", "#93c5fd", "#f1f5f9", "#94a3b8"
+# the header keeps the original red palette while the rest of the page is blue
+HEADER_RED, HEADER_DIM, HEADER_MID, HEADER_PINK = "#ee1c25", "#3a070c", "#8f0d16", "#f4656c"
+HEADER_TXT, HEADER_MUTE, HEADER_BG = "#f5eeee", "#9a8487", "#0d0306"
 ACCENT = "#2dd4bf"  # teal: marks the current/active item, blue is the main colour
 W = 900
 
@@ -41,10 +44,10 @@ def cursor(x, y, h):
 def title(name, cmd="", x=30):
     return rect(x, 27, 12, 12, RED) + text(x + 22, 39, name, 18) + text(x + 34 + len(name) * 11, 39, cmd, 13, MUTE, False)
 
-def save(name, h, body, w=W):
+def save(name, h, body, w=W, bg=BG):
     with open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8") as f:
         f.write(f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-                f'font-family="JetBrains Mono,Consolas,Menlo,monospace">{rect(0,0,w,h,BG,14)}{body}</svg>')
+                f'font-family="JetBrains Mono,Consolas,Menlo,monospace">{rect(0,0,w,h,bg,14)}{body}</svg>')
 
 def query(q):
     req = urllib.request.Request("https://api.github.com/graphql",
@@ -71,7 +74,7 @@ def portrait(url):
     except Exception as e:
         print("portrait skipped:", e)
         return None
-    ramp = ["#0a1628", "#1e3a8a", "#1d4ed8", RED, "#93c5fd", "#bfdbfe"]
+    ramp = ["#24040a", "#55080f", HEADER_MID, HEADER_RED, HEADER_PINK, "#ffa0a4"]
     return "".join(rect(30 + x * 5.6, 22 + y * 5.6, 4.8, 4.8, ramp[img.getpixel((x, y)) * 6 // 256], 1)
                    for y in range(46) for x in range(46))
 
@@ -80,14 +83,14 @@ GLYPHS = {"K": "10001 10010 10100 11000 10100 10010 10001", "A": "01110 10001 10
           "I": "11111 00100 00100 00100 00100 00100 11111"}
 
 def header(art):
-    body = art or "".join(rect(30 + x * 20, 22 + y * 20, 17, 17, [DIM, "#1d4ed8", RED][(x * 7 + y * 3) % 3])
+    body = art or "".join(rect(30 + x * 20, 22 + y * 20, 17, 17, [HEADER_DIM, HEADER_MID, HEADER_RED][(x * 7 + y * 3) % 3])
                           for x in range(13) for y in range(13))
     for i, ch in enumerate("KARTIK"):
         for y, row in enumerate(GLYPHS[ch].split()):
             for x, bit in enumerate(row):
                 if bit == "1":
                     d = (i * 5 + x) * 0.03
-                    body += (f'<rect x="{330+i*90+x*15}" y="{55+y*15}" width="13" height="13" rx="2" fill="{RED}">'
+                    body += (f'<rect x="{330+i*90+x*15}" y="{55+y*15}" width="13" height="13" rx="2" fill="{HEADER_RED}">'
                              f'<animate attributeName="opacity" values="1;.55;1" dur="3s" begin="{d:.2f}s" repeatCount="indefinite"/></rect>')
     words, lines = TAGLINE.split(), [""]
     for w in words:
@@ -97,9 +100,9 @@ def header(art):
     body += ('<defs><clipPath id="tagline-clip"><rect x="325" y="180" width="0" height="90">'
              '<animate attributeName="width" from="0" to="560" dur="3s" begin="0.5s" fill="freeze"/>'
              '</rect></clipPath></defs>')
-    body += '<g clip-path="url(#tagline-clip)">' + "".join(text(330, 200 + i * 24, l, 16) for i, l in enumerate(lines)) + '</g>'
-    body += rect(330, 244, 10, 10, RED) + text(348, 254, LOCATION, 13, MUTE, False)
-    save("header", 300, body)
+    body += '<g clip-path="url(#tagline-clip)">' + "".join(text(330, 200 + i * 24, l, 16, HEADER_TXT) for i, l in enumerate(lines)) + '</g>'
+    body += rect(330, 244, 10, 10, HEADER_RED) + text(348, 254, LOCATION, 13, HEADER_MUTE, False)
+    save("header", 300, body, bg=HEADER_BG)
 
 def about():
     h = 80 + len(LOG) * 36

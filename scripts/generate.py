@@ -5,6 +5,7 @@ from html import escape
 USER = "Kartik-IN"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
 BG, RED, DIM, PINK, TXT, MUTE = "#0d0306", "#ee1c25", "#3a070c", "#f4656c", "#f5eeee", "#9a8487"
+ACCENT = "#2dd4bf"  # teal: marks the current/active item, red stays the main colour
 W = 900
 
 # ---------- edit your details here ----------
@@ -106,10 +107,10 @@ def about():
     for i, (ref, msg) in enumerate(LOG):
         y = 74 + i * 36
         # each commit fades in after the one above it, like a log being printed
-        line = rect(39, y - 7, 13, 13, BG if i == 0 else RED, 3, f'stroke="{RED}" stroke-width="2"')
+        line = rect(39, y - 7, 13, 13, BG if i == 0 else RED, 3, f'stroke="{ACCENT if i == 0 else RED}" stroke-width="2"')
         sha = format(abs(hash_str(msg)), "07x")[:7]
         line += text(70, y + 4, sha, 13, MUTE, False)
-        if ref: line += text(140, y + 4, f"({ref})", 13, RED)
+        if ref: line += text(140, y + 4, f"({ref})", 13, ACCENT)
         line += text(140 + (len(ref) + 3) * 8 if ref else 140, y + 4, msg, 13)
         body += (f'<g opacity="0"><animate attributeName="opacity" from="0" to="1" dur="0.6s" '
                  f'begin="{0.3 + i * 0.5:.1f}s" fill="freeze"/>{line}</g>')
@@ -169,7 +170,7 @@ def stats(d):
         grow = i * 0.15
         body += (f'<g transform="translate(0,185)"><g><animateTransform attributeName="transform" type="scale" '
                  f'values="1 0;1 1" dur="1s" begin="{grow:.2f}s" fill="freeze"/>'
-                 + "".join(rect(x, -k * 10, 60, 8, PINK if k == n - 1 else RED) for k in range(n))
+                 + "".join(rect(x, -k * 10, 60, 8, ACCENT if k == n - 1 else RED) for k in range(n))
                  + '</g></g>')
         body += (f'<g opacity="0"><animate attributeName="opacity" from="0" to="1" dur="0.4s" '
                  f'begin="{grow + 0.8:.2f}s" fill="freeze"/>'
@@ -232,7 +233,7 @@ def footer():
     for i in range(48):
         body += (f'<rect x="{30+i*14}" y="82" width="11" height="11" rx="2" fill="{RED}">'
                  f'<animate attributeName="opacity" values=".15;1;.15" dur="2.4s" begin="{i*0.05:.2f}s" repeatCount="indefinite"/></rect>')
-    body += text(870, 92, "Everything up-to-date", 12, RED, False, "end")
+    body += text(870, 92, "Everything up-to-date", 12, ACCENT, False, "end")
     save("footer", 115, body)
 
 if __name__ == "__main__":

@@ -32,11 +32,16 @@ def text(x, y, s, size=14, fill=TXT, bold=True, anchor="start"):
     return (f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" '
             f'font-weight="{700 if bold else 400}">{escape(str(s))}</text>')
 
+def cursor(x, y, h):
+    # blinking terminal cursor
+    return (f'<rect x="{x:.1f}" y="{y}" width="8" height="{h}" fill="{RED}">'
+            f'<animate attributeName="opacity" values="1;0;1" keyTimes="0;0.5;1" dur="1s" repeatCount="indefinite"/></rect>')
+
 def title(name, cmd="", x=30):
     return rect(x, 27, 12, 12, RED) + text(x + 22, 39, name, 18) + text(x + 34 + len(name) * 11, 39, cmd, 13, MUTE, False)
 
 def save(name, h, body, w=W):
-    with open(os.path.join(OUT, name + ".svg"), "w") as f:
+    with open(os.path.join(OUT, name + ".svg"), "w", encoding="utf-8") as f:
         f.write(f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
                 f'font-family="JetBrains Mono,Consolas,Menlo,monospace">{rect(0,0,w,h,BG,14)}{body}</svg>')
 
@@ -87,7 +92,11 @@ def header(art):
     for w in words:
         if len(lines[-1] + w) > 52: lines.append("")
         lines[-1] += w + " "
-    body += "".join(text(330, 200 + i * 24, l, 16) for i, l in enumerate(lines))
+    # typewriter reveal: the tagline is clipped by a rectangle that widens over time
+    body += ('<defs><clipPath id="tagline-clip"><rect x="325" y="180" width="0" height="90">'
+             '<animate attributeName="width" from="0" to="560" dur="3s" begin="0.5s" fill="freeze"/>'
+             '</rect></clipPath></defs>')
+    body += '<g clip-path="url(#tagline-clip)">' + "".join(text(330, 200 + i * 24, l, 16) for i, l in enumerate(lines)) + '</g>'
     body += rect(330, 244, 10, 10, RED) + text(348, 254, LOCATION, 13, MUTE, False)
     save("header", 300, body)
 
@@ -96,11 +105,14 @@ def about():
     body = title("about", "git log --graph") + rect(44, 74, 3, (len(LOG) - 1) * 36, RED, 0)
     for i, (ref, msg) in enumerate(LOG):
         y = 74 + i * 36
-        body += rect(39, y - 7, 13, 13, BG if i == 0 else RED, 3, f'stroke="{RED}" stroke-width="2"')
+        # each commit fades in after the one above it, like a log being printed
+        line = rect(39, y - 7, 13, 13, BG if i == 0 else RED, 3, f'stroke="{RED}" stroke-width="2"')
         sha = format(abs(hash_str(msg)), "07x")[:7]
-        body += text(70, y + 4, sha, 13, MUTE, False)
-        if ref: body += text(140, y + 4, f"({ref})", 13, RED)
-        body += text(140 + (len(ref) + 3) * 8 if ref else 140, y + 4, msg, 13)
+        line += text(70, y + 4, sha, 13, MUTE, False)
+        if ref: line += text(140, y + 4, f"({ref})", 13, RED)
+        line += text(140 + (len(ref) + 3) * 8 if ref else 140, y + 4, msg, 13)
+        body += (f'<g opacity="0"><animate attributeName="opacity" from="0" to="1" dur="0.6s" '
+                 f'begin="{0.3 + i * 0.5:.1f}s" fill="freeze"/>{line}</g>')
     save("about", h, body)
 
 def hash_str(s):
@@ -123,19 +135,24 @@ def logo_inner(name):
         return re.search(r"<svg[^>]*>(.*)</svg>", f.read(), re.S).group(1).strip()
 
 def stack():
-    body = title("stack", f"ls ~/stack | wc -l  {len(STACK)}")
+    cols = 8
+    rows = math.ceil(len(STACK) / cols)
+    cmd = f"ls ~/stack | wc -l  {len(STACK)}"
+    body = title("stack", cmd) + cursor(30 + 34 + len("stack") * 11 + len(cmd) * 7.8 + 3, 27, 14)
     for i, s in enumerate(STACK):
-        x, y = 30 + (i % 6) * 141, 60 + (i // 6) * 62
+        c, r = i % cols, i // cols
+        x, y = 30 + c * 106, 60 + r * 78
+        cx = x + 50
         # tiles light up in a sweep across the grid, like the header and footer animations
-        delay = (i % 6) * 0.25 + (i // 6) * 0.4
-        body += (f'<rect x="{x}" y="{y}" width="134" height="54" rx="8" fill="#1a070b">'
+        delay = c * 0.25 + r * 0.4
+        body += (f'<rect x="{x}" y="{y}" width="100" height="70" rx="8" fill="#1a070b">'
                  f'<animate attributeName="fill" values="#1a070b;#3a070c;#1a070b" dur="4s" '
                  f'begin="{delay:.2f}s" repeatCount="indefinite"/></rect>')
-        # white badge keeps dark brand colours (AWS, Git) readable on the dark panel
-        body += f'<circle cx="{x + 22}" cy="{y + 27}" r="13" fill="{TXT}"/>'
-        body += f'<svg x="{x + 12}" y="{y + 17}" width="20" height="20" viewBox="0 0 128 128">{logo_inner(s)}</svg>'
-        body += text(x + 44, y + 31, s, 10 if len(s) > 11 else 13)
-    save("stack", 74 + math.ceil(len(STACK) / 6) * 62, body)
+        # dark badge with a thin red ring: the logo carries the colour, red stays an accent
+        body += f'<circle cx="{cx}" cy="{y + 24}" r="17" fill="{BG}" stroke="{RED}" stroke-width="1.2"/>'
+        body += f'<svg x="{cx - 13}" y="{y + 11}" width="26" height="26" viewBox="0 0 128 128">{logo_inner(s)}</svg>'
+        body += text(cx, y + 58, s, 10, TXT, True, "middle")
+    save("stack", 60 + (rows - 1) * 78 + 70 + 22, body)
 
 def stats(d):
     repos = d["repositories"]["nodes"] if d else []
@@ -148,8 +165,15 @@ def stats(d):
     for i, (label, v) in enumerate(vals):
         x = 30 + i * 92
         n = max(1, round(11 * math.log1p(v or 0) / math.log1p(top)))
-        body += "".join(rect(x, 185 - k * 10, 60, 8, PINK if k == n - 1 else RED) for k in range(n))
-        body += text(x + 30, 185 - n * 10, "–" if v is None else f"{v:,}", 14, anchor="middle")
+        # bars grow up from the baseline one after another when the page loads
+        grow = i * 0.15
+        body += (f'<g transform="translate(0,185)"><g><animateTransform attributeName="transform" type="scale" '
+                 f'values="1 0;1 1" dur="1s" begin="{grow:.2f}s" fill="freeze"/>'
+                 + "".join(rect(x, -k * 10, 60, 8, PINK if k == n - 1 else RED) for k in range(n))
+                 + '</g></g>')
+        body += (f'<g opacity="0"><animate attributeName="opacity" from="0" to="1" dur="0.4s" '
+                 f'begin="{grow + 0.8:.2f}s" fill="freeze"/>'
+                 + text(x + 30, 185 - n * 10, "–" if v is None else f"{v:,}", 14, anchor="middle") + '</g>')
         body += text(x + 30, 213, label, 12, MUTE, False, "middle")
     langs = {}
     for r in repos:
@@ -202,7 +226,8 @@ def projects():
         save(f"project{i}", 155, body, 440)
 
 def footer():
-    body = text(30, 40, "$", 16, RED) + text(50, 40, "git push origin main", 16)
+    cmd = "git push origin main"
+    body = text(30, 40, "$", 16, RED) + text(50, 40, cmd, 16) + cursor(50 + len(cmd) * 9.6 + 4, 26, 17)
     body += text(30, 66, "Writing objects: 100%, done.", 12, MUTE, False)
     for i in range(48):
         body += (f'<rect x="{30+i*14}" y="82" width="11" height="11" rx="2" fill="{RED}">'

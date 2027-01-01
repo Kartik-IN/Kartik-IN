@@ -3,6 +3,22 @@
 <img src="./assets/header.svg" width="100%" alt="header" />
 
 <img src="./assets/about.svg" width="100%" alt="about" />
+## About Me
+
+Aspiring **DevOps and Cloud Engineer** from Pune, India, with hands-on experience building AWS infrastructure, automating CI/CD pipelines, and deploying containerized applications. I also build AI-powered full-stack applications and security automation tools.
+
+- **Education:** B.E. Electronics & Telecommunication Engineering, Wadia College of Engineering (CGPA: 8.35/10, 2022-2026)
+- **Core focus:** AWS, Kubernetes, Docker, Jenkins, GitHub Actions, Terraform, CloudFormation, Argo CD, Linux, Python, Bash
+- **Also experienced with:** React, Next.js, TypeScript, Node.js, PostgreSQL, Firebase, Gemini API, Wazuh, Wireshark, Zeek, Suricata, Trivy, SonarQube
+- **Certifications:** AWS Cloud Practitioner Essentials; Oracle Agentic AI Foundations Associate; Cisco Introduction to Cybersecurity; IBM SkillsBuild Cybersecurity
+
+## Featured Work
+
+- **Multi-Cluster Kubernetes GitOps:** Amazon EKS, Argo CD, IAM/RBAC, and GitHub-based declarative deployments across two clusters.
+- **Three-Tier AWS Architecture:** S3, CloudFront, EC2, ALB, RDS, Auto Scaling, CloudFormation, IAM, security groups, and NACLs.
+- **DevSecOps CI/CD Pipeline:** Jenkins, Docker, AWS EC2, SonarQube, Trivy, DockerHub, and GitHub Webhooks.
+- **Enterprise SOC Home Lab:** Wazuh monitoring, custom detection rules, Python alert analysis, and incident reporting.
+- **AI Mock Interview Assistant:** Next.js, React, Tailwind CSS, Firebase, Gemini API, and n8n automation.
 
 <img src="./assets/stack.svg" width="100%" alt="stack" />
 

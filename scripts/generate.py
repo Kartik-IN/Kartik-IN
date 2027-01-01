@@ -1,5 +1,5 @@
 """Builds the red-pixel SVG panels. With GITHUB_TOKEN set it fills in live stats."""
-import base64, datetime as dt, io, json, math, os, urllib.request
+import base64, datetime as dt, io, json, math, os, re, urllib.request
 from html import escape
 
 USER = "Kartik-IN"
@@ -37,7 +37,7 @@ def title(name, cmd="", x=30):
 
 def save(name, h, body, w=W):
     with open(os.path.join(OUT, name + ".svg"), "w") as f:
-        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
                 f'font-family="JetBrains Mono,Consolas,Menlo,monospace">{rect(0,0,w,h,BG,14)}{body}</svg>')
 
 def query(q):
@@ -108,11 +108,29 @@ def hash_str(s):
     for c in s: n = (n ^ ord(c)) * 16777619 % 2**32
     return n
 
+LOGO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logos")
+# official logos (Devicon originals) stored in scripts/logos; CloudFormation and CloudWatch
+# have no service-specific logo there, so they use the AWS logo
+LOGOS = {"AWS": "amazonwebservices-original", "Docker": "docker-original", "Kubernetes": "kubernetes-plain",
+         "Terraform": "terraform-original", "Jenkins": "jenkins-original", "GH Actions": "githubactions-original",
+         "CloudFormation": "amazonwebservices-original", "Argo CD": "argocd-original",
+         "Prometheus": "prometheus-original", "Grafana": "grafana-original", "CloudWatch": "amazonwebservices-original",
+         "Python": "python-original", "Bash": "bash-original", "PostgreSQL": "postgresql-original",
+         "Linux": "linux-original", "Git": "git-original"}
+
+def logo_inner(name):
+    with open(os.path.join(LOGO_DIR, LOGOS[name] + ".svg"), encoding="utf-8") as f:
+        return re.search(r"<svg[^>]*>(.*)</svg>", f.read(), re.S).group(1).strip()
+
 def stack():
     body = title("stack", f"ls ~/stack | wc -l  {len(STACK)}")
     for i, s in enumerate(STACK):
         x, y = 30 + (i % 6) * 141, 60 + (i // 6) * 62
-        body += rect(x, y, 134, 54, "#1a070b", 8) + rect(x + 12, y + 22, 10, 10, RED) + text(x + 30, y + 32, s, 11 if len(s) > 11 else 13)
+        body += rect(x, y, 134, 54, "#1a070b", 8)
+        # white badge keeps dark brand colours (AWS, Git) readable on the dark panel
+        body += f'<circle cx="{x + 22}" cy="{y + 27}" r="13" fill="{TXT}"/>'
+        body += f'<svg x="{x + 12}" y="{y + 17}" width="20" height="20" viewBox="0 0 128 128">{logo_inner(s)}</svg>'
+        body += text(x + 44, y + 31, s, 10 if len(s) > 11 else 13)
     save("stack", 74 + math.ceil(len(STACK) / 6) * 62, body)
 
 def stats(d):
